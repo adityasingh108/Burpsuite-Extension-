@@ -7,6 +7,8 @@
 | `ReviewPanel` | Displays sortable metadata with an origin filter and runs imports and MCP checks off the Swing event dispatch thread. |
 | `TargetsPanel` | Groups the active manual list or fictional examples by host and displays the selected origins, ports and counts. |
 | `ManualTargets` | Validates text input and normalizes HTTP(S) origins and optional manual counts. |
+| `SkillsPanel` | Imports selected documents in a background worker and shows local, read-only text previews. |
+| `SkillDocument` | Validates UTF-8 files and JSON syntax, keeps one entry per normalized path and applies each batch atomically. |
 | `ReviewWorkbench` | Reviews filtered capture or attached metadata and manages checklists, notes, model drafts, and local exports. |
 | `PassiveReview` | Converts retained rows into aggregate coverage and passive observations. |
 | `ReportClient` | Requests a fixed report draft from a configured Chat Completions provider using only aggregate counts. |

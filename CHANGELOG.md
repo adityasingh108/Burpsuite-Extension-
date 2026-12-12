@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0
+
+- Added **Skills** for importing and previewing existing Markdown, JSON and `SKILL.md` documents. Re-importing updates an entry by path. Removing an entry affects only the session library.
+
 ## 3.1.0
 
 - Added a first-page Targets directory with separate examples and manually entered hosts, expandable origins, request totals, search and protocol filtering.

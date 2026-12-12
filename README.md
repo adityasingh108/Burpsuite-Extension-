@@ -26,6 +26,12 @@ Expand a host to see its origins. Select a row to see the protocol, port and req
 
 Counts come from your input and default to zero. Bare hosts use HTTPS. **Refresh list** applies the editor contents locally. Burp's Site map and live capture feed the separate **Workspace** tab. **Revert edits** restores the last applied list. To clear your list, empty the editor and click **Refresh list**. Unloading the extension clears manual entries.
 
+## Import existing skills
+
+Open **BugBounty3.0 → Skills → Import skill…**. Choose one or more local Markdown or JSON files, or select folders containing `SKILL.md`. A folder imports just its `SKILL.md`. Select a list entry to preview its text and full path. Re-import the same path to refresh its contents. **Remove from list** drops the in-memory copy and preserves the original file.
+
+The library holds up to 64 UTF-8 files of 256 KiB each for the current session. The preview displays plain text. Imported content stays local and is never executed or sent to a model or MCP server. Unloading the extension clears the list.
+
 ## Workspace and settings
 
 1. Add the intended application or URL prefix to Burp’s Target scope.

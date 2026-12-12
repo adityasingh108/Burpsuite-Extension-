@@ -21,6 +21,7 @@ final class ReviewPanel extends JPanel {
     private final Supplier<String> importSiteMap;
     private final Supplier<String> importProxyHistory;
     private final ReviewWorkbench workbench;
+    private final SkillsPanel skills = new SkillsPanel();
     private final CaptureTable model = new CaptureTable();
     private final JLabel count = new JLabel("0 shown");
     private final JLabel importStatus = new JLabel(" ");
@@ -45,6 +46,7 @@ final class ReviewPanel extends JPanel {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Targets", new TargetsPanel());
         tabs.addTab("Workspace", workspace());
+        tabs.addTab("Skills", skills);
         JTabbedPane integrations = new JTabbedPane();
         integrations.addTab("Model provider", workbench.modelSettings());
         integrations.addTab("MCP connection", mcpTab());
@@ -291,6 +293,7 @@ final class ReviewPanel extends JPanel {
         closed = true;
         refresh.stop();
         workbench.close();
+        skills.close();
         token.setText("");
         if (importWorker != null) {
             importWorker.cancel(true);
