@@ -2,7 +2,7 @@
 
 | Component | Responsibility |
 | --- | --- |
-| `ScopeReviewExtension` | Wires Montoya handlers, filters requests by Burp scope, projects requests into local metadata and imports the site map. |
+| `BugBountyExtension` | Wires Montoya handlers, filters requests by Burp scope, projects requests into local metadata and imports the site map. |
 | `CaptureStore` | Keeps independent bounded live and imported collections, correlates live response status by Montoya message ID and invalidates pending imports when scope changes. |
 | `ReviewPanel` | Displays sortable metadata with an origin filter and runs imports and MCP checks off the Swing event dispatch thread. |
 | `ReviewWorkbench` | Reviews filtered capture or attached metadata and manages checklists, notes, model drafts, and local exports. |

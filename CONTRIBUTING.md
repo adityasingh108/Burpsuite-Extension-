@@ -7,7 +7,7 @@ For a change, link the issue in the pull request, describe the observable behavi
 ## Manual Burp smoke test
 
 1. In an authorized environment, use two benign local test origins and add just one of them to Burp's Target scope. Browse each through Burp Proxy.
-2. Load the JAR. Open **Scope Review > Capture** and import the site map. Confirm only the scoped origin appears. Import again and confirm it replaces the imported snapshot.
+2. Load the JAR. Open **BugBounty3.0 > Workspace** and import the site map. Confirm only the scoped origin appears. Import again and confirm it replaces the imported snapshot.
 3. Start live capture. Browse both origins again. Confirm only the scoped request appears and its response status updates. Browse a URL with a harmless query and confirm the table path omits it.
 4. Pause live capture and make another request. Confirm new rows stop appearing. Change scope and verify the table clears. Resume and confirm the new scope is applied.
 5. Import Proxy history and verify the captured entries respect the new scope. Select a capture row and use its exact origin as a filter. Attach a request from Burp’s context menu and verify that **Attached selection** reviews only the attached metadata.

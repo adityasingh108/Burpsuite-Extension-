@@ -42,8 +42,11 @@ class ReviewWorkbenchTest {
             ReviewPanel panel = new ReviewPanel(new CaptureStore(), () -> "", () -> "");
             try {
                 var tabs = (javax.swing.JTabbedPane) panel.getComponent(0);
-                assertEquals(List.of("Capture", "Review", "Settings"),
+                assertEquals(List.of("Workspace", "Settings"),
                         java.util.stream.IntStream.range(0, tabs.getTabCount()).mapToObj(tabs::getTitleAt).toList());
+                var workspace = (javax.swing.JPanel) tabs.getComponentAt(0);
+                assertTrue(java.util.Arrays.stream(workspace.getComponents())
+                        .anyMatch(javax.swing.JSplitPane.class::isInstance));
             } finally {
                 panel.close();
             }

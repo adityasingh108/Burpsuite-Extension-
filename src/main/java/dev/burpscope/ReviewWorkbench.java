@@ -243,12 +243,12 @@ final class ReviewWorkbench extends JPanel {
             return;
         }
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Export Scope Review report");
-        chooser.setSelectedFile(new java.io.File("scope-review.txt"));
+        chooser.setDialogTitle("Export BugBounty3.0 report");
+        chooser.setSelectedFile(new java.io.File("BugBounty3.0.txt"));
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION || report != snapshot) {
             return;
         }
-        StringBuilder contents = new StringBuilder("Scope Review\n")
+        StringBuilder contents = new StringBuilder("BugBounty3.0\n")
                 .append("Reviewed: ").append(reviewedAt).append('\n')
                 .append("Evidence: ").append(reportSource).append("\n\n")
                 .append(report.findings()).append("\nChecklist\n");

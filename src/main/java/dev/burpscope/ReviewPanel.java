@@ -43,8 +43,7 @@ final class ReviewPanel extends JPanel {
         this.importProxyHistory = importProxyHistory;
         this.workbench = new ReviewWorkbench(this::reviewEvidence);
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Capture", captureTab());
-        tabs.addTab("Review", workbench);
+        tabs.addTab("Workspace", workspace());
         JTabbedPane integrations = new JTabbedPane();
         integrations.addTab("Model provider", workbench.modelSettings());
         integrations.addTab("MCP connection", mcpTab());
@@ -53,7 +52,7 @@ final class ReviewPanel extends JPanel {
         refresh.start();
     }
 
-    private JPanel captureTab() {
+    private JPanel workspace() {
         JPanel panel = new JPanel(new BorderLayout(0, 6));
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING));
         JToggleButton live = new JToggleButton("Start live capture");
@@ -108,6 +107,10 @@ final class ReviewPanel extends JPanel {
         });
         JLabel filterLabel = new JLabel("Origin");
         filterLabel.setLabelFor(filter);
+        JLabel brand = new JLabel("BugBounty3.0");
+        brand.setFont(brand.getFont().deriveFont(java.awt.Font.BOLD, 16f));
+        brand.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 12));
+        controls.add(brand);
         controls.add(live);
         controls.add(importButton);
         controls.add(history);
@@ -130,7 +133,25 @@ final class ReviewPanel extends JPanel {
         footer.add(count, BorderLayout.WEST);
         footer.add(importStatus, BorderLayout.CENTER);
         panel.add(top, BorderLayout.NORTH);
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        table.setRowHeight(Math.max(table.getRowHeight(), 25));
+        table.setFillsViewportHeight(true);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        int[] widths = {225, 190, 80, 270, 115, 65};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        table.moveColumn(5, 0);
+        table.moveColumn(1, 5);
+        JScrollPane traffic = new JScrollPane(table);
+        traffic.setBorder(BorderFactory.createTitledBorder("HTTP observations"));
+        workbench.setBorder(BorderFactory.createTitledBorder("Review"));
+        JScrollPane review = new JScrollPane(workbench);
+        review.setBorder(BorderFactory.createEmptyBorder());
+        review.setPreferredSize(new java.awt.Dimension(560, 430));
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, review, traffic);
+        split.setResizeWeight(0.4);
+        split.setOneTouchExpandable(true);
+        panel.add(split, BorderLayout.CENTER);
         panel.add(footer, BorderLayout.SOUTH);
         return panel;
     }

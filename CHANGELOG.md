@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Renamed the extension, Burp tab, context menu, MCP client and exported reports to BugBounty3.0.
+- Added a resizable workspace with review tools beside the HTTP table. Capture controls and origin filters span both panes.
+
 ## 0.2.0
 
 - Combined capture, review, exports, and settings in one Burp workbench.

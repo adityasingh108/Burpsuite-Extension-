@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a change to Scope Review
+about: Propose a change to BugBounty3.0
 ---
 
 ## Analyst workflow

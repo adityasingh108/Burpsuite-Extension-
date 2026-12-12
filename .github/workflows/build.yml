@@ -20,6 +20,6 @@ jobs:
       - run: mvn -B verify
       - uses: actions/upload-artifact@v4
         with:
-          name: burp-scope-review
-          path: target/burp-scope-review-*.jar
+          name: BugBounty3.0
+          path: target/BugBounty3.0.jar
           if-no-files-found: error

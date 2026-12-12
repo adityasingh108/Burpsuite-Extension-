@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with Scope Review
+about: Report a problem with BugBounty3.0
 ---
 
 ## Environment

@@ -25,14 +25,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public final class ScopeReviewExtension implements BurpExtension {
+public final class BugBountyExtension implements BurpExtension {
     private final CaptureStore store = new CaptureStore();
     private final AtomicBoolean unloaded = new AtomicBoolean();
     private ReviewPanel panel;
 
     @Override
     public void initialize(MontoyaApi api) {
-        api.extension().setName("Scope Review");
+        api.extension().setName("BugBounty3.0");
         api.extension().registerUnloadingHandler(() -> {
             unloaded.set(true);
             store.setEnabled(false);
@@ -56,7 +56,7 @@ public final class ScopeReviewExtension implements BurpExtension {
                 if (selected.isEmpty()) {
                     return List.of();
                 }
-                JMenuItem attach = new JMenuItem("Attach metadata to Scope Review");
+                JMenuItem attach = new JMenuItem("Attach metadata to BugBounty3.0");
                 attach.addActionListener(action -> {
                     if (unloaded.get()) {
                         return;
@@ -101,7 +101,7 @@ public final class ScopeReviewExtension implements BurpExtension {
             }
             panel = new ReviewPanel(store, () -> importSiteMap(api), () -> importProxyHistory(api));
             api.userInterface().applyThemeToComponent(panel);
-            api.userInterface().registerSuiteTab("Scope Review", panel);
+            api.userInterface().registerSuiteTab("BugBounty3.0", panel);
         });
     }
 

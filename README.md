@@ -1,4 +1,4 @@
-# Burp Scope Review
+# BugBounty3.0
 
 A single Java extension for bringing Target Site map, Proxy history, live HTTP capture, analyst review, report drafting, and connection settings into one Burp tab. All capture sources respect Burp’s suite-wide Target scope.
 
@@ -10,13 +10,13 @@ Use JDK 17 or newer and Maven 3.9.
 mvn -B verify
 ```
 
-In Burp, open **Extensions > Installed > Add**, set **Extension type** to **Java**, and select `target/burp-scope-review-0.2.0.jar`. The extension is compiled against Montoya 2025.12. Use a Burp release with a compatible Montoya API. GitHub Actions also packages the JAR on successful builds.
+In Burp, open **Extensions > Installed > Add**, set **Extension type** to **Java**, and select `target/BugBounty3.0.jar`. The extension is compiled against Montoya 2025.12. Use a Burp release with a compatible Montoya API. GitHub Actions also packages the JAR on successful builds.
 
 ## Use the extension
 
 1. Add the intended application or URL prefix to Burp’s Target scope.
-2. In **Scope Review > Capture**, import the Site map or Proxy history, then start live capture. Select a row and click **Use selected origin** to lock the view to that origin. From a Burp request selection, choose **Attach metadata to Scope Review** to bring those in-scope observations into the workbench.
-3. In **Review**, choose filtered capture or attached selection and run a passive review. The workbench summarizes observed route coverage, cleartext traffic, 5xx responses, and requests with no recorded response. Use the checklist and analyst notes to track follow-up. You can load a UTF-8 text checklist with one item per line.
+2. In **BugBounty3.0 > Workspace**, import the Site map or Proxy history, then start live capture. Select a row and click **Use selected origin** to lock the view to that origin. From a Burp request selection, choose **Attach metadata to BugBounty3.0** to bring those in-scope observations into the workbench.
+3. In the **Review** pane, choose filtered capture or attached selection and run a passive review. The workbench summarizes observed route coverage, cleartext traffic, 5xx responses, and requests with no recorded response. Use the checklist and analyst notes to track follow-up. You can load a UTF-8 text checklist with one item per line.
 4. To draft a summary, coverage note, or remediation note, configure a compatible Chat Completions endpoint and model in **Settings > Model provider**. Then use **Review > Model draft** and confirm the aggregate counts before sending. Use **Export text report** to save observations, checklist state, analyst notes, and any model draft to a new text file.
 5. To check an MCP server, use **Settings > MCP connection**, enter its endpoint and optional bearer token, then click **Check connection**. Remote endpoints use HTTPS. A local endpoint can use numeric loopback HTTP, such as `http://127.0.0.1:8765/mcp`.
 
