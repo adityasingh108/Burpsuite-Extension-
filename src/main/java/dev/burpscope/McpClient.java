@@ -57,7 +57,7 @@ final class McpClient {
         try {
             JsonObject client = new JsonObject();
             client.addProperty("name", "BugBounty3.0");
-            client.addProperty("version", "3.0.0");
+            client.addProperty("version", "3.1.0");
             JsonObject initialize = new JsonObject();
             initialize.addProperty("protocolVersion", REQUESTED_VERSION);
             initialize.add("capabilities", new JsonObject());

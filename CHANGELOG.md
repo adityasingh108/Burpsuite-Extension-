@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0
+
+- Added a first-page Targets directory with separate examples and manually entered hosts, expandable origins, request totals, search and protocol filtering.
+- Added selected-target details, refresh and revert controls, and local Burp, light and dark theme choices.
+- Added the project-scoped Codex agent `extension_ui` for UI, packaging and documentation changes.
+
 ## 3.0.0
 
 - Renamed the extension, Burp tab, context menu, MCP client and exported reports to BugBounty3.0.

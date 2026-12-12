@@ -5,10 +5,16 @@
 | `BugBountyExtension` | Wires Montoya handlers, filters requests by Burp scope, projects requests into local metadata and imports the site map. |
 | `CaptureStore` | Keeps independent bounded live and imported collections, correlates live response status by Montoya message ID and invalidates pending imports when scope changes. |
 | `ReviewPanel` | Displays sortable metadata with an origin filter and runs imports and MCP checks off the Swing event dispatch thread. |
+| `TargetsPanel` | Groups the active manual list or fictional examples by host and displays the selected origins, ports and counts. |
+| `ManualTargets` | Validates text input and normalizes HTTP(S) origins and optional manual counts. |
 | `ReviewWorkbench` | Reviews filtered capture or attached metadata and manages checklists, notes, model drafts, and local exports. |
 | `PassiveReview` | Converts retained rows into aggregate coverage and passive observations. |
 | `ReportClient` | Requests a fixed report draft from a configured Chat Completions provider using only aggregate counts. |
 | `McpClient` | Opens a short-lived Streamable HTTP session, checks advertised tool availability and attempts session teardown if the server assigned an ID. |
+
+## Manual target directory
+
+The directory accepts up to 1,000 entries and 300,000 characters per list. The parser strips default ports, normalizes host case and rejects duplicate origins, user information, paths beyond the root, query strings and fragments. A validation error identifies the offending line and preserves the prior list. Only the active view contributes to host totals. The editor, tree and theme are local to the panel lifecycle. The directory operates independently of capture, MCP and model drafts.
 
 ## Capture semantics
 

@@ -43,6 +43,7 @@ final class ReviewPanel extends JPanel {
         this.importProxyHistory = importProxyHistory;
         this.workbench = new ReviewWorkbench(this::reviewEvidence);
         JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Targets", new TargetsPanel());
         tabs.addTab("Workspace", workspace());
         JTabbedPane integrations = new JTabbedPane();
         integrations.addTab("Model provider", workbench.modelSettings());

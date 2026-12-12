@@ -12,7 +12,21 @@ mvn -B verify
 
 In Burp, open **Extensions > Installed > Add**, set **Extension type** to **Java**, and select `target/BugBounty3.0.jar`. The extension is compiled against Montoya 2025.12. Use a Burp release with a compatible Montoya API. GitHub Actions also packages the JAR on successful builds.
 
-## Use the extension
+## Targets
+
+Open **BugBounty3.0 → Targets**. The first view shows fictional hosts labeled **Examples**. Paste your own list in **My targets** and click **Refresh list**. Each line takes one host or HTTP(S) origin and an optional request count.
+
+```text
+api.example.test 28
+http://api.example.test 3
+https://portal.example.test:8443 6
+```
+
+Expand a host to see its origins. Select a row to see the protocol, port and request count. Search filters origins as you type. The protocol filter also updates the totals. The **Theme** menu changes the Targets panel for the current session.
+
+Counts come from your input and default to zero. Bare hosts use HTTPS. **Refresh list** applies the editor contents locally. Burp's Site map and live capture feed the separate **Workspace** tab. **Revert edits** restores the last applied list. To clear your list, empty the editor and click **Refresh list**. Unloading the extension clears manual entries.
+
+## Workspace and settings
 
 1. Add the intended application or URL prefix to Burp’s Target scope.
 2. In **BugBounty3.0 > Workspace**, import the Site map or Proxy history, then start live capture. Select a row and click **Use selected origin** to lock the view to that origin. From a Burp request selection, choose **Attach metadata to BugBounty3.0** to bring those in-scope observations into the workbench.
@@ -24,6 +38,7 @@ The table retains up to 2,000 rows each from the Site map, Proxy history, and li
 
 ## Project references
 
+- [Codex extension UI agent](.codex/agents/extension_ui.toml) for interface, packaging and documentation changes
 - [Architecture and operating limits](docs/architecture.md)
 - [Manual smoke test and contribution workflow](CONTRIBUTING.md)
 - [Feature roadmap](docs/roadmap.md)

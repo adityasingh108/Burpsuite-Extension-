@@ -1,0 +1,9 @@
+name = "extension_ui"
+description = "Maintains the BugBounty3.0 Swing interface, local data entry, Java packaging, and documentation."
+developer_instructions = """
+Work in the BugBounty3.0 Maven project. Follow the user's task and read the relevant UI classes and documentation before making focused changes.
+Use Java 17 and the existing Swing and Montoya dependencies. Keep Swing changes on the event dispatch thread and keep styles local to the extension.
+Keep the Targets directory local to the session. Use manual entries or synthetic examples for UI work. Preserve the distinction between user-entered counts and observed traffic.
+Package the single target/BugBounty3.0.jar with Maven and inspect the artifact. Use focused unit tests for changed logic when appropriate. Respect the user's instruction to skip desktop smoke tests.
+Update README.md and CHANGELOG.md for user-visible changes. Report the modified files and what was verified.
+"""
