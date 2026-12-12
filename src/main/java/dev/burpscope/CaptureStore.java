@@ -2,6 +2,7 @@ package dev.burpscope;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,14 +17,17 @@ final class CaptureStore {
         }
     }
 
-    record Snapshot(long revision, List<Row> rows, long evicted, boolean importLimited) {}
+    enum ImportSource { SITE_MAP, PROXY_HISTORY, SELECTION }
+
+    record Snapshot(long revision, long generation, List<Row> rows, long evicted, boolean importLimited) {}
+
+    private record Import(List<Row> rows, boolean limited) {}
 
     private final Map<Integer, Row> live = new LinkedHashMap<>();
-    private List<Row> imported = List.of();
+    private final Map<ImportSource, Import> imports = new EnumMap<>(ImportSource.class);
     private long generation;
     private long revision;
     private long evicted;
-    private boolean importLimited;
     private boolean enabled;
 
     synchronized long generation() {
@@ -59,31 +63,38 @@ final class CaptureStore {
     }
 
     synchronized boolean replaceImport(long expectedGeneration, List<Row> rows, boolean limited) {
+        return replaceImport(expectedGeneration, ImportSource.SITE_MAP, rows, limited);
+    }
+
+    synchronized boolean replaceImport(long expectedGeneration, ImportSource source, List<Row> rows, boolean limited) {
         if (expectedGeneration != generation) {
             return false;
         }
-        imported = List.copyOf(rows);
-        importLimited = limited;
+        imports.put(source, new Import(List.copyOf(rows), limited));
         revision++;
         return true;
+    }
+
+    synchronized void clearSelection() {
+        imports.remove(ImportSource.SELECTION);
+        revision++;
     }
 
     synchronized Snapshot snapshotAfter(long previousRevision) {
         if (previousRevision == revision) {
             return null;
         }
-        List<Row> rows = new ArrayList<>(live.size() + imported.size());
-        rows.addAll(live.values());
-        rows.addAll(imported);
-        return new Snapshot(revision, List.copyOf(rows), evicted, importLimited);
+        List<Row> rows = new ArrayList<>(live.values());
+        imports.values().forEach(value -> rows.addAll(value.rows()));
+        boolean limited = imports.values().stream().anyMatch(Import::limited);
+        return new Snapshot(revision, generation, List.copyOf(rows), evicted, limited);
     }
 
     synchronized void clear() {
         generation++;
         revision++;
         live.clear();
-        imported = List.of();
+        imports.clear();
         evicted = 0;
-        importLimited = false;
     }
 }

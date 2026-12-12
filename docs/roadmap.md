@@ -2,9 +2,10 @@
 
 | Priority | Feature | Acceptance criteria |
 | --- | --- | --- |
-| Next | Exact target selection | An analyst can choose an origin from imported entries and lock the view to it. Capture still respects Burp scope. |
-| Next | Coverage summary | Group observed requests by origin, path and method, and show status distribution and routes with no observed response. |
-| Next | Local passive policy review | Flag observed cleartext transport or missing expected response headers as review candidates and show the basis for each observation. |
+| In 0.2.0 | Exact origin filter | Select an observed row and lock the view to its origin. |
+| In 0.2.0 | Coverage summary | Count distinct origin, method, and path combinations and show 5xx and unanswered observation counts. |
+| In 0.2.0 | Local passive review | Show cleartext transport, 5xx status, and missing responses as observations with review context. |
+| Next | Response header policies | Evaluate analyst-defined presence rules against evidence that is kept local. |
 | Later | Analyst notes and finding deduplication | Attach a note to an observed route, group duplicates and keep unresolved candidates distinct from analyst-confirmed findings. |
 | Later | Reviewed report export | Preview and redact selected findings before exporting them to Markdown or JSON. |
 | Later | Assistant-supported reporting | Use analyst-approved, redacted findings for remediation drafts, ownership suggestions and evidence summaries. |

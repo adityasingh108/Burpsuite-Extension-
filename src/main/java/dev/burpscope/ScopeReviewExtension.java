@@ -10,8 +10,14 @@ import burp.api.montoya.http.handler.ResponseReceivedAction;
 import burp.api.montoya.http.message.HttpRequestResponse;
 import burp.api.montoya.http.message.requests.HttpRequest;
 import burp.api.montoya.http.message.requests.MalformedRequestException;
+import burp.api.montoya.proxy.ProxyHttpRequestResponse;
+import burp.api.montoya.ui.contextmenu.ContextMenuEvent;
+import burp.api.montoya.ui.contextmenu.ContextMenuItemsProvider;
+import burp.api.montoya.ui.contextmenu.MessageEditorHttpRequestResponse;
 
+import javax.swing.JMenuItem;
 import javax.swing.SwingUtilities;
+import java.awt.Component;
 import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -39,6 +45,36 @@ public final class ScopeReviewExtension implements BurpExtension {
             });
         });
         api.scope().registerScopeChangeHandler(event -> store.clear());
+        api.userInterface().registerContextMenuItemsProvider(new ContextMenuItemsProvider() {
+            @Override
+            public List<Component> provideMenuItems(ContextMenuEvent event) {
+                List<HttpRequestResponse> tableSelection = event.selectedRequestResponses();
+                List<HttpRequestResponse> selected = tableSelection.isEmpty()
+                        ? event.messageEditorRequestResponse().map(MessageEditorHttpRequestResponse::requestResponse)
+                                .map(List::of).orElseGet(List::of)
+                        : tableSelection;
+                if (selected.isEmpty()) {
+                    return List.of();
+                }
+                JMenuItem attach = new JMenuItem("Attach metadata to Scope Review");
+                attach.addActionListener(action -> {
+                    if (unloaded.get()) {
+                        return;
+                    }
+                    long generation = store.generation();
+                    List<CaptureStore.Row> rows = new ArrayList<>();
+                    int limit = Math.min(selected.size(), 200);
+                    for (HttpRequestResponse exchange : selected.subList(0, limit)) {
+                        CaptureStore.Row row = siteMapRow(api, exchange, "Selection");
+                        if (row != null) {
+                            rows.add(row);
+                        }
+                    }
+                    store.replaceImport(generation, CaptureStore.ImportSource.SELECTION, rows, selected.size() > limit);
+                });
+                return List.of(attach);
+            }
+        });
         api.http().registerHttpHandler(new HttpHandler() {
             @Override
             public RequestToBeSentAction handleHttpRequestToBeSent(HttpRequestToBeSent request) {
@@ -63,7 +99,8 @@ public final class ScopeReviewExtension implements BurpExtension {
             if (unloaded.get()) {
                 return;
             }
-            panel = new ReviewPanel(store, () -> importSiteMap(api));
+            panel = new ReviewPanel(store, () -> importSiteMap(api), () -> importProxyHistory(api));
+            api.userInterface().applyThemeToComponent(panel);
             api.userInterface().registerSuiteTab("Scope Review", panel);
         });
     }
@@ -76,8 +113,7 @@ public final class ScopeReviewExtension implements BurpExtension {
             if (unloaded.get() || Thread.currentThread().isInterrupted()) {
                 return "Import cancelled.";
             }
-            Integer status = exchange.hasResponse() ? (int) exchange.response().statusCode() : null;
-            CaptureStore.Row row = toRow(api, exchange.request(), "Site map", status);
+            CaptureStore.Row row = siteMapRow(api, exchange, "Site map");
             if (row != null) {
                 if (rows.size() == CaptureStore.LIMIT) {
                     limited = true;
@@ -90,6 +126,41 @@ public final class ScopeReviewExtension implements BurpExtension {
             return "Import discarded because capture was cleared or scope changed.";
         }
         return "Imported " + rows.size() + " in-scope site map rows.";
+    }
+
+    private String importProxyHistory(MontoyaApi api) {
+        long generation = store.generation();
+        List<ProxyHttpRequestResponse> history = new ArrayList<>(api.proxy().history());
+        history.sort(java.util.Comparator.comparingInt(ProxyHttpRequestResponse::id).reversed());
+        List<CaptureStore.Row> rows = new ArrayList<>();
+        boolean limited = false;
+        for (ProxyHttpRequestResponse exchange : history) {
+            if (unloaded.get() || Thread.currentThread().isInterrupted()) {
+                return "Import cancelled.";
+            }
+            Integer status = exchange.hasResponse() ? (int) exchange.response().statusCode() : null;
+            HttpRequest request = exchange.finalRequest();
+            if (request == null) {
+                continue;
+            }
+            CaptureStore.Row row = toRow(api, request, "Proxy history", status);
+            if (row != null) {
+                if (rows.size() == CaptureStore.LIMIT) {
+                    limited = true;
+                    break;
+                }
+                rows.add(row);
+            }
+        }
+        if (!store.replaceImport(generation, CaptureStore.ImportSource.PROXY_HISTORY, rows, limited)) {
+            return "Import discarded because capture was cleared or scope changed.";
+        }
+        return "Imported " + rows.size() + " in-scope Proxy history rows.";
+    }
+
+    private static CaptureStore.Row siteMapRow(MontoyaApi api, HttpRequestResponse exchange, String source) {
+        Integer status = exchange.hasResponse() ? (int) exchange.response().statusCode() : null;
+        return toRow(api, exchange.request(), source, status);
     }
 
     private static CaptureStore.Row toRow(MontoyaApi api, HttpRequest request, String source, Integer status) {

@@ -19,10 +19,13 @@ import java.util.function.Supplier;
 final class ReviewPanel extends JPanel {
     private final CaptureStore store;
     private final Supplier<String> importSiteMap;
+    private final Supplier<String> importProxyHistory;
+    private final ReviewWorkbench workbench;
     private final CaptureTable model = new CaptureTable();
     private final JLabel count = new JLabel("0 shown");
     private final JLabel importStatus = new JLabel(" ");
     private final JTextField filter = new JTextField(20);
+    private final JCheckBox exact = new JCheckBox("Exact origin");
     private final JTable table = new JTable(model);
     private final TableRowSorter<CaptureTable> sorter = new TableRowSorter<>(model);
     private final Timer refresh = new Timer(400, event -> refreshRows());
@@ -33,13 +36,19 @@ final class ReviewPanel extends JPanel {
     private CaptureStore.Snapshot snapshot;
     private boolean closed;
 
-    ReviewPanel(CaptureStore store, Supplier<String> importSiteMap) {
+    ReviewPanel(CaptureStore store, Supplier<String> importSiteMap, Supplier<String> importProxyHistory) {
         super(new BorderLayout());
         this.store = store;
         this.importSiteMap = importSiteMap;
+        this.importProxyHistory = importProxyHistory;
+        this.workbench = new ReviewWorkbench(this::reviewEvidence);
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Capture", captureTab());
-        tabs.addTab("MCP", mcpTab());
+        tabs.addTab("Review", workbench);
+        JTabbedPane integrations = new JTabbedPane();
+        integrations.addTab("Model provider", workbench.modelSettings());
+        integrations.addTab("MCP connection", mcpTab());
+        tabs.addTab("Settings", integrations);
         add(tabs, BorderLayout.CENTER);
         refresh.start();
     }
@@ -54,10 +63,20 @@ final class ReviewPanel extends JPanel {
         });
 
         JButton importButton = new JButton("Import site map");
+        JButton history = new JButton("Import Proxy history");
         importButton.addActionListener(event -> {
-            importButton.setEnabled(false);
-            importWorker = run(importButton, importStatus, "Importing in-scope site map entries…",
-                    importSiteMap, "Site map import failed.");
+            if (importWorker == null || importWorker.isDone()) {
+                importButton.setEnabled(false);
+                importWorker = run(importButton, importStatus, "Importing in-scope site map entries…",
+                        importSiteMap, "Site map import failed.");
+            }
+        });
+        history.addActionListener(event -> {
+            if (importWorker == null || importWorker.isDone()) {
+                history.setEnabled(false);
+                importWorker = run(history, importStatus, "Importing in-scope Proxy history…",
+                        importProxyHistory, "Proxy history import failed.");
+            }
         });
         JButton clear = new JButton("Clear capture");
         clear.addActionListener(event -> {
@@ -69,21 +88,48 @@ final class ReviewPanel extends JPanel {
         JButton apply = new JButton("Filter");
         apply.addActionListener(event -> applyFilter());
         filter.addActionListener(event -> applyFilter());
-        JLabel filterLabel = new JLabel("Origin contains");
+        exact.addActionListener(event -> applyFilter());
+        JButton useOrigin = new JButton("Use selected origin");
+        useOrigin.addActionListener(event -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) {
+                importStatus.setText("Select a capture row first.");
+                return;
+            }
+            filter.setText(model.rows.get(table.convertRowIndexToModel(viewRow)).origin());
+            exact.setSelected(true);
+            applyFilter();
+        });
+        JButton clearAttached = new JButton("Clear attached");
+        clearAttached.addActionListener(event -> {
+            store.clearSelection();
+            workbench.resetReview();
+            refreshRows();
+        });
+        JLabel filterLabel = new JLabel("Origin");
         filterLabel.setLabelFor(filter);
         controls.add(live);
         controls.add(importButton);
+        controls.add(history);
+        controls.add(clearAttached);
         controls.add(clear);
-        controls.add(filterLabel);
-        controls.add(filter);
-        controls.add(apply);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        filters.add(filterLabel);
+        filters.add(filter);
+        filters.add(exact);
+        filters.add(apply);
+        filters.add(useOrigin);
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.add(controls);
+        top.add(filters);
 
         table.setRowSorter(sorter);
         sorter.setSortKeys(List.of(new RowSorter.SortKey(0, SortOrder.DESCENDING)));
         JPanel footer = new JPanel(new BorderLayout(12, 0));
         footer.add(count, BorderLayout.WEST);
         footer.add(importStatus, BorderLayout.CENTER);
-        panel.add(controls, BorderLayout.NORTH);
+        panel.add(top, BorderLayout.NORTH);
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         panel.add(footer, BorderLayout.SOUTH);
         return panel;
@@ -181,10 +227,12 @@ final class ReviewPanel extends JPanel {
 
     private void applyFilter() {
         String query = filter.getText().strip().toLowerCase(Locale.ROOT);
+        boolean exactOrigin = exact.isSelected();
         sorter.setRowFilter(new RowFilter<>() {
             @Override
             public boolean include(Entry<? extends CaptureTable, ? extends Integer> entry) {
-                return entry.getStringValue(1).toLowerCase(Locale.ROOT).contains(query);
+                String origin = entry.getStringValue(1).toLowerCase(Locale.ROOT);
+                return query.isEmpty() || (exactOrigin ? origin.equals(query) : origin.contains(query));
             }
         });
         updateCount();
@@ -193,6 +241,9 @@ final class ReviewPanel extends JPanel {
     private void refreshRows() {
         CaptureStore.Snapshot changes = store.snapshotAfter(revision);
         if (changes != null) {
+            if (snapshot != null && snapshot.generation() != changes.generation()) {
+                workbench.clearSession();
+            }
             snapshot = changes;
             revision = changes.revision();
             model.setRows(changes.rows());
@@ -209,7 +260,7 @@ final class ReviewPanel extends JPanel {
             description += " · " + snapshot.evicted() + " older live rows evicted";
         }
         if (snapshot.importLimited()) {
-            description += " · Site map import capped at " + CaptureStore.LIMIT;
+            description += " · At least one import reached its limit";
         }
         count.setText(description);
     }
@@ -217,6 +268,7 @@ final class ReviewPanel extends JPanel {
     void close() {
         closed = true;
         refresh.stop();
+        workbench.close();
         token.setText("");
         if (importWorker != null) {
             importWorker.cancel(true);
@@ -226,6 +278,18 @@ final class ReviewPanel extends JPanel {
         }
         model.setRows(List.of());
         snapshot = null;
+    }
+
+    private List<CaptureStore.Row> reviewEvidence(ReviewWorkbench.Evidence source) {
+        refreshRows();
+        if (source == ReviewWorkbench.Evidence.ATTACHED) {
+            return model.rows.stream().filter(row -> row.source().equals("Selection")).toList();
+        }
+        List<CaptureStore.Row> visible = new java.util.ArrayList<>();
+        for (int row = 0; row < table.getRowCount(); row++) {
+            visible.add(model.rows.get(table.convertRowIndexToModel(row)));
+        }
+        return visible;
     }
 
     private static final class CaptureTable extends AbstractTableModel {

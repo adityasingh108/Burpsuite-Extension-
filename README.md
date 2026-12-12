@@ -1,6 +1,6 @@
 # Burp Scope Review
 
-A Java extension for reviewing requests from Burp Suite’s **Target > Site map** and following new HTTP traffic within Burp’s suite-wide Target scope. A separate MCP tab checks whether a configured Model Context Protocol server is reachable and advertises tools.
+A single Java extension for bringing Target Site map, Proxy history, live HTTP capture, analyst review, report drafting, and connection settings into one Burp tab. All capture sources respect Burp’s suite-wide Target scope.
 
 ## Build and load
 
@@ -10,17 +10,17 @@ Use JDK 17 or newer and Maven 3.9.
 mvn -B verify
 ```
 
-In Burp, open **Extensions > Installed > Add**, set **Extension type** to **Java**, and select `target/burp-scope-review-0.1.0.jar`. The extension is compiled against Montoya 2025.12. Use a Burp release with a compatible Montoya API. GitHub Actions also packages the JAR on successful builds.
+In Burp, open **Extensions > Installed > Add**, set **Extension type** to **Java**, and select `target/burp-scope-review-0.2.0.jar`. The extension is compiled against Montoya 2025.12. Use a Burp release with a compatible Montoya API. GitHub Actions also packages the JAR on successful builds.
 
 ## Use the extension
 
 1. Add the intended application or URL prefix to Burp’s Target scope.
-2. Open **Scope Review > Capture**. Select **Import site map** to take a snapshot of existing in-scope entries. The import uses the entire site map and Burp’s current scope rules.
-3. Select **Start live capture** to follow subsequent in-scope HTTP requests. The extension fills in each retained request’s status when Burp receives a matching response.
-4. Enter a hostname or origin in **Origin contains** and press Enter or click **Filter** to narrow the table. Click any column header to sort. **Clear capture** discards the current rows. Changing Burp’s scope also clears the rows.
-5. To check an MCP server, open **Scope Review > MCP**, enter its endpoint and optional bearer token, then click **Check connection**. Use HTTPS for remote endpoints. A local endpoint can use a numeric loopback HTTP URL such as `http://127.0.0.1:8765/mcp`.
+2. In **Scope Review > Capture**, import the Site map or Proxy history, then start live capture. Select a row and click **Use selected origin** to lock the view to that origin. From a Burp request selection, choose **Attach metadata to Scope Review** to bring those in-scope observations into the workbench.
+3. In **Review**, choose filtered capture or attached selection and run a passive review. The workbench summarizes observed route coverage, cleartext traffic, 5xx responses, and requests with no recorded response. Use the checklist and analyst notes to track follow-up. You can load a UTF-8 text checklist with one item per line.
+4. To draft a summary, coverage note, or remediation note, configure a compatible Chat Completions endpoint and model in **Settings > Model provider**. Then use **Review > Model draft** and confirm the aggregate counts before sending. Use **Export text report** to save observations, checklist state, analyst notes, and any model draft to a new text file.
+5. To check an MCP server, use **Settings > MCP connection**, enter its endpoint and optional bearer token, then click **Check connection**. Remote endpoints use HTTPS. A local endpoint can use numeric loopback HTTP, such as `http://127.0.0.1:8765/mcp`.
 
-The capture table keeps up to 2,000 imported rows and the latest 2,000 live rows in memory. It stores the origin, HTTP method, path without the query string, source, observation time and response status. Paths can contain sensitive identifiers. The MCP check sends the handshake and requests the first page of tool metadata. Capture data stays in Burp.
+The table retains up to 2,000 rows each from the Site map, Proxy history, and live capture, plus up to 200 from an attached selection. It stores origin, HTTP method, path without the query string, source, observation time, and response status in memory. Multiple sources may contain the same exchange. Paths can contain sensitive identifiers. Clearing capture or changing Burp’s scope clears the current review and notes. API keys last for the open extension session. The model receives only aggregate counts for the selected report type. MCP checks send protocol and capability requests only.
 
 ## Project references
 

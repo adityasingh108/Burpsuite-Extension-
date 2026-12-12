@@ -5,12 +5,15 @@
 | `ScopeReviewExtension` | Wires Montoya handlers, filters requests by Burp scope, projects requests into local metadata and imports the site map. |
 | `CaptureStore` | Keeps independent bounded live and imported collections, correlates live response status by Montoya message ID and invalidates pending imports when scope changes. |
 | `ReviewPanel` | Displays sortable metadata with an origin filter and runs imports and MCP checks off the Swing event dispatch thread. |
+| `ReviewWorkbench` | Reviews filtered capture or attached metadata and manages checklists, notes, model drafts, and local exports. |
+| `PassiveReview` | Converts retained rows into aggregate coverage and passive observations. |
+| `ReportClient` | Requests a fixed report draft from a configured Chat Completions provider using only aggregate counts. |
 | `McpClient` | Opens a short-lived Streamable HTTP session, checks advertised tool availability and attempts session teardown if the server assigned an ID. |
 
 ## Capture semantics
 
 - Capture starts paused. Pausing stops admission of new live requests. Responses for previously captured requests can still update those rows.
-- Burp's suite-wide scope applies before a request becomes a row. Site map import replaces the previous imported snapshot. Live and imported observations of the same request can appear as two rows and are labeled by source.
+- Burp's suite-wide scope applies before a request becomes a row. Site map import, Proxy history import, and context-menu attachments each replace the previous snapshot for their source. The same request can appear in multiple sources, with each row labeled accordingly.
 - The observed timestamp marks when the extension saw or imported the entry. A blank status means a matching response has yet to be observed or the site map entry has no response.
 - The extension applies caps to stored rows and to displayed path lengths. The capture store never receives raw URLs, header values or bodies. Burp independently manages its own project data.
 - Clear and scope change invalidate an import in progress. Unloading releases the UI and capture buffers.
@@ -23,4 +26,4 @@ The check sends `initialize`, `notifications/initialized` and, where advertised,
 
 ## Safe extension points
 
-Local review should consume the projected metadata or purpose-built, reviewed summaries. A future assistant integration could handle deduplication and remediation drafts from analyst-selected findings. Keep the network-facing MCP connection separate from capture and require analysts to preview any data selected for handoff.
+Model drafting consumes only numeric aggregates derived from filtered capture or attached metadata. It uses a user-selected provider, a fixed report prompt, and an analyst confirmation. It sends zero target identifiers, paths, request or response messages, notes, or checklist content. Provider text remains a draft in the workbench. Reports, notes, and checklist progress are session-local unless explicitly exported to a user-selected new file.
